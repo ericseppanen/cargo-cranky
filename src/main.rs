@@ -1,6 +1,6 @@
 use std::env;
 use std::error::Error;
-use std::process::{exit, Command};
+use std::process::{Command, exit};
 
 use crate::config::CrankyConfig;
 
