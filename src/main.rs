@@ -23,28 +23,29 @@ struct Options {
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // Arguments that came before the `--`
     let mut left_args: Vec<String> = Vec::default();
+    // Arguments that came after the `--`
     let mut right_args: Vec<String> = Vec::default();
 
     let mut found_double_dash = false;
 
     let mut options = Options::default();
 
-    // Discard the first two arguments, which are (0) the bin name, and (1) the cargo subcommand name "cranky".
-    let mut arg_iter = env::args();
-    // Ignore the first argument (the name of the binary)
-    arg_iter.next();
+    // Discard the first argument, the name of the binary (usually "cargo")
+    let mut arg_iter = env::args().skip(1);
     // The second argument is probably the subcommand ("cranky") if run as "cargo cranky".
     // But if it was run as cargo-cranky we may get confused. So enforce that it's present
     // and is the expected subcommand.
     let subcommand = arg_iter.next();
     if subcommand != Some("cranky".into()) {
-        eprint!("{}", USAGE);
+        eprint!("{USAGE}");
+        exit(1);
     }
 
     for arg in arg_iter {
         if arg == "-h" || arg == "--help" {
-            print!("{}", USAGE);
+            print!("{USAGE}");
             exit(0);
         }
         if arg == "--dry-run" {
