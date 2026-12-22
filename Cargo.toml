@@ -15,7 +15,3 @@ rust-version = "1.85.0"
 anyhow = "1.0.58"
 serde = { version = "1.0.138", features = ["derive"] }
 toml = { version = "1.2.3", default-features = false, features = ["parse", "serde"] }
-
-[package.metadata.release]
-dev-version = false
-pre-release-commit-message = "release {{version}}"
