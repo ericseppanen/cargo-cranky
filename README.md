@@ -1,12 +1,16 @@
 # cargo-cranky
 
-I wish that I could check in a file that would specify Rust lints for my entire Cargo workspace, and have that be applied to all the crates, libraries, binaries, and examples.
+This is a tool that calls `clippy` with your favorite lints enabled.
 
-Doing this with just Rust/Cargo/Clippy can be a bit of a pain. `cargo-cranky` makes it a little easier!
+"Wait, doesn't Cargo already know how to do that?" Yes. It didn't have that ability in 2022 when I created `cargo-cranky`. Nowadays most people just enable extra lints in `Cargo.toml` (documentation [here][cargo-lints]).
+
+In some cases using `Cargo.toml` to enable extra lints can still be a little painful: for example, if you have lots of little crates in separate Cargo workspaces.
 
 `cargo-cranky` is just a wrapper around `cargo clippy`; it examines your `Cranky.toml` config file, and constructs the necessary `cargo clippy` command line. Most arguments are passed through to clippy, so it should work from every context where clippy works (IDEs, CI scripts, etc).
 
-For example, if `Cranky.toml` contains this:
+# Example
+
+If `Cranky.toml` contains this:
 
 ```toml
 warn = [
@@ -15,20 +19,21 @@ warn = [
 ]
 ```
 
-and I run `cargo cranky`, I get those extra lints:
+and I run `cargo cranky`, I get those extra warnings:
 ```txt
 warning: found empty brackets on struct declaration
-  --> src/main.rs:11:12
-   |
-11 | struct Unit {}
-   |            ^^^
+ --> src/lib.rs:1:16
+  |
+1 | pub struct Unit {}
+  |                ^^^
 ```
 
 ```txt
 warning: casting `u64` to `u8` may truncate the value
-  --> src/main.rs:23:9
-   |
-23 |         x as u8
+ --> src/lib.rs:4:5
+  |
+4 |     x as u8
+  |     ^^^^^^^
 ```
 
 This is exactly the same as manually running `cargo clippy` with the extra parameters `--warn clippy::empty_structs_with_brackets` and `--warn clippy::cast_possible_truncation`.
@@ -41,7 +46,7 @@ You may find some useful clippy lints for your project in the [clippy documentat
 
 ### Configuring
 
-Create a file called `Cranky.toml` at the top of your project tree. The file can contain keys `allow`, `warn`, or `deny` that contain an array of clippy lint names.
+Create a file called `Cranky.toml` at the top of your project tree (or any parent directory). The file can contain keys `allow`, `warn`, or `deny` that contain an array of clippy lint names.
 
 Example:
 ```toml
@@ -66,20 +71,38 @@ Note: in the case of overlap, `allow` will always override `warn`, which in turn
 
 **Can I specify non-clippy lints?**
 
-Yes! Try for example `unsafe_code` or `missing_docs`.
+Rustc lints can be enabled in `Cranky.toml`. Try for example `unsafe_code` or `missing_docs`.
+
+Lints from other tools (like cargo or rustdoc) can't be used with cargo-cranky at this time.
 
 Note: Clippy lints should be specified using the long syntax, e.g. `clippy::some_lint_name`. Clippy will issue a warning if the prefix is missing.
 
-**Does it work with vscode?**
+**Does it work with vscode or zed?**
 
-Yes! Just type `cranky` into the "Check On Save: Command" setting, or drop this into `settings.json`:
-```txt
+In vscode, type `cranky` into the "Check On Save: Command" setting, or drop this into `settings.json`:
+```json
 {
     "rust-analyzer.check.command": "cranky"
 }
 ```
 
 Set it back to "check" (or "clippy") to return to the previous behavior.
+
+In Zed, the syntax is similar:
+```json
+{
+  "lsp": {
+    "rust-analyzer": {
+      "initialization_options": {
+        "check": {
+          "command": "cranky"
+        }
+      }
+    }
+  }
+}
+```
+
 
 **Is this reckless or non-idiomatic?**
 
@@ -97,3 +120,4 @@ Please [file a GitHub issue][github-issue] if you have ideas that could make thi
 [github-issue]: https://github.com/ericseppanen/cargo-cranky/issues
 [clippy]: https://github.com/rust-lang/rust-clippy#readme
 [clippy-docs]: https://rust-lang.github.io/rust-clippy/stable/index.html
+[cargo-lints]: https://doc.rust-lang.org/cargo/reference/lints.html
