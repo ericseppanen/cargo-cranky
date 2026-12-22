@@ -15,6 +15,8 @@ pub(crate) struct CrankyConfig {
     warn: Vec<String>,
     #[serde(default)]
     deny: Vec<String>,
+    #[serde(default)]
+    forbid: Vec<String>,
 }
 
 impl CrankyConfig {
@@ -62,6 +64,9 @@ impl CrankyConfig {
 
     pub(crate) fn extra_right_args(&self) -> Vec<String> {
         let mut args = Vec::new();
+        for lint in &self.forbid {
+            args.push(format!("-F{}", lint));
+        }
         for lint in &self.deny {
             args.push(format!("-D{}", lint));
         }
@@ -94,6 +99,7 @@ mod test {
                 allow: vec![],
                 warn: vec!["aaa".into(), "bbb".into()],
                 deny: vec![],
+                forbid: vec![],
             }
         )
     }
@@ -104,6 +110,7 @@ mod test {
             allow = [ "aaa" ]
             warn = [ "bbb" ]
             deny = [ "ccc" ]
+            forbid = [ "ddd" ]
         "#;
         let config: CrankyConfig = toml::from_slice(toml_bytes).unwrap();
 
@@ -113,11 +120,12 @@ mod test {
                 allow: vec!["aaa".into()],
                 warn: vec!["bbb".into()],
                 deny: vec!["ccc".into()],
+                forbid: vec!["ddd".into()],
             }
         );
 
         let args = config.extra_right_args().join(" ");
         // Ordering matters! deny -> warn -> allow is the intended behavior.
-        assert_eq!(args, "-Dccc -Wbbb -Aaaa");
+        assert_eq!(args, "-Fddd -Dccc -Wbbb -Aaaa");
     }
 }

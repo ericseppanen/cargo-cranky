@@ -46,7 +46,7 @@ You may find some useful clippy lints for your project in the [clippy documentat
 
 ### Configuring
 
-Create a file called `Cranky.toml` at the top of your project tree (or any parent directory). The file can contain keys `allow`, `warn`, or `deny` that contain an array of clippy lint names.
+Create a file called `Cranky.toml` at the top of your project tree (or any parent directory). The file can contain keys `allow`, `warn`, `deny`, or `forbid` that contain an array of clippy lint names.
 
 Example:
 ```toml
@@ -65,7 +65,7 @@ allow = [
 ]
 ```
 
-Note: in the case of overlap, `allow` will always override `warn`, which in turn will always override `deny`. The order of these fields in `Cranky.toml` has no effect.
+Note: in the case of overlap, `allow` will always override `warn`, which in turn will always override `deny`, which will override `forbid`. The order of these fields in `Cranky.toml` has no effect.
 
 ### FAQ
 
