@@ -2,7 +2,7 @@ use std::env;
 use std::error::Error;
 use std::process::{Command, exit};
 
-use crate::config::CrankyConfig;
+use crate::config::make_lint_arguments;
 
 mod config;
 
@@ -67,9 +67,9 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
 
-    let config = CrankyConfig::get_config(&options)?;
+    let lints = crate::config::get_config(&options)?;
 
-    right_args.append(&mut config.extra_right_args());
+    right_args.extend(make_lint_arguments(lints));
 
     let all_args = if right_args.is_empty() {
         left_args

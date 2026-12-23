@@ -44,7 +44,7 @@ You may find some useful clippy lints for your project in the [clippy documentat
 
 `cargo install cargo-cranky`
 
-### Configuring
+### Configuration
 
 Create a file called `Cranky.toml` at the top of your project tree (or any parent directory). The file can contain keys `allow`, `warn`, `deny`, or `forbid` that contain an array of clippy lint names.
 
@@ -66,6 +66,27 @@ allow = [
 ```
 
 Note: in the case of overlap, `allow` will always override `warn`, which in turn will always override `deny`, which will override `forbid`. The order of these fields in `Cranky.toml` has no effect.
+
+### Advanced Configuration
+
+If you want to override lints in a specific order, you can do so with an array-of-lists as follows:
+```toml
+[[lints]]
+allow = [ "clippy::suspicious" ]
+
+[[lints]]
+warn = [ "clippy::await_holding_lock" ]
+```
+
+This is equivalent to running `cargo clippy -- -Aclippy::suspicious -Wclippy::await_holding_lock`.
+
+### Multiple config files
+
+You can also inherit lint configuration from another config file, so that you can have one global set of lints, and some subprojects that fine-tune the lint configuration.
+
+If you add `inherit = true` to `Cranky.toml`, the search for additional files will continue until it finds another "parent" configuration. The parent lints will be applied first, and the child lints will be applied later (so they can override any parent lint levels).
+
+If you add `inherit_path = "some_path/Cranky.toml`, the parent configuration will be loaded from that exact path, and the directory hierarchy will not be searched any further.
 
 ### FAQ
 
