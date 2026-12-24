@@ -38,7 +38,9 @@ impl CrankyConfig {
                 match e.kind() {
                     // For convenience we handle NotFound differently.
                     io::ErrorKind::NotFound => {
-                        eprintln!("No config file at {:?}", path);
+                        if options.verbose > 0 {
+                            eprintln!("No config file at {:?}", path);
+                        }
                         Ok(None)
                     }
                     // Any other error gets passed through.
@@ -186,8 +188,15 @@ pub(crate) fn get_config(options: &Options) -> Result<Vec<(LintVariant, String)>
             }
         }
 
-        if hierarchical_search && let Some(parent) = config_path.parent() {
-            config_path = ConfigPath::Directory(parent.to_owned());
+        if hierarchical_search {
+            match config_path.parent() {
+                Some(parent) => {
+                    config_path = ConfigPath::Directory(parent.to_owned());
+                }
+                None => {
+                    break;
+                }
+            }
         }
     }
 
